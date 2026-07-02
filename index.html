@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login – Nagesh Maharudra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="login-body">
+<div class="wrap">
+    <div class="deity-circle">
+        <img src="https://blog.parrikar.com/wp-content/uploads/2011/10/nagueshbab.jpg" alt="Shree Nagesh Maharudra">
+    </div>
+    <div class="card login-card">
+        <div class="tname">
+            <strong>Shree Saunsthan Nagesh Maharudra</strong>
+            <span>Nageshi-Bandora, Ponda-Goa</span>
+        </div>
+        <h2 class="form-title">Sign In</h2>
+        <div class="err" id="errBox" style="display:none">⚠️ <span id="errMsg"></span></div>
+        <form id="loginForm">
+            <div class="field"><label>Username</label><input type="text" name="username" id="u" placeholder="Enter username" autocomplete="off" required></div>
+            <div class="field"><label>Password</label><input type="password" name="password" id="p" placeholder="Enter password" required></div>
+            <button type="submit" class="btn-login">Enter the Temple →</button>
+        </form>
+        <div class="hint">
+            <p>Quick Login — Click to Fill</p>
+            <div class="hint-grid">
+                <div class="hcard" onclick="fill('admin','admin@123')"><div class="role">🔑 Admin</div><div class="cred">admin<br>admin@123</div></div>
+                <div class="hcard" onclick="fill('employee','emp@123')"><div class="role">👤 Employee</div><div class="cred">employee<br>emp@123</div></div>
+            </div>
+        </div>
+        <div class="demo-note">Runs 100% in your browser — data is stored in this browser's localStorage (no server / no database needed).</div>
+    </div>
+</div>
+
+<script src="assets/js/db.js"></script>
+<script src="assets/js/auth.js"></script>
+<script>
+function fill(u,p){ document.getElementById('u').value=u; document.getElementById('p').value=p; }
+
+// If already logged in, bounce straight to the right panel
+(function(){
+  if (isAdmin()) { window.location.href = 'admin/dashboard.html'; }
+  else if (isLoggedIn()) { window.location.href = 'employee/form.html'; }
+})();
+
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const user = document.getElementById('u').value.trim();
+  const pass = document.getElementById('p').value.trim();
+  const result = verifyLogin(user, pass);
+  const errBox = document.getElementById('errBox');
+  if (result) {
+    setSession(result);
+    window.location.href = result.role === 'admin' ? 'admin/dashboard.html' : 'employee/form.html';
+  } else {
+    document.getElementById('errMsg').textContent = 'Invalid username or password.';
+    errBox.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Dashboard – Nagesh Maharudra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="app-body">
+
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="deity-circle">
+            <img src="https://blog.parrikar.com/wp-content/uploads/2011/10/nagueshbab.jpg" alt="Shree Nagesh Maharudra">
+        </div>
+        <div class="topbar-title"><strong>Nagesh Maharudra</strong><span>Admin Panel</span></div>
+    </div>
+    <div class="topbar-right">
+        <div class="who" id="whoBox"></div>
+        <button class="btn-logout" onclick="logout('../')">Logout</button>
+    </div>
+</div>
+
+<div class="admin-nav">
+    <button class="nav-btn active" id="nav-form"      onclick="showPanel('form')">📋 Form</button>
+    <button class="nav-btn"        id="nav-records"   onclick="showPanel('records');loadRecords()">📚 Records</button>
+    <button class="nav-btn"        id="nav-lists"     onclick="showPanel('lists');loadListPanel()">📝 Lists</button>
+    <button class="nav-btn"        id="nav-employees" onclick="showPanel('employees');loadEmployees()">👥 Accounts</button>
+</div>
+
+<!-- ===== FORM PANEL ===== -->
+<div id="panel-form">
+<div class="main">
+    <div class="card" style="overflow:visible;position:relative;z-index:100">
+        <div class="card-header"><h2>🔍 Search &amp; Auto-Fill</h2><span style="font-size:11px;color:#999;font-family:'Cinzel',serif">Type name to load instantly</span></div>
+        <div class="card-body" style="overflow:visible">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Start typing a name..." autocomplete="off" oninput="handleSearch(this.value)">
+                <span class="search-icon">⚡</span>
+                <div class="autocomplete-list" id="autocompleteList" style="display:none"></div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 id="formTitle">📋 Abhishek Registration Form</h2>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:11px" onclick="clearForm()">Clear</button>
+        </div>
+        <div class="card-body">
+            <div class="record-badge" id="recordBadge"></div>
+            <input type="hidden" id="record_id" value="0">
+
+            <div class="section-divider">Personal Details</div>
+            <div class="form-row"><label>Full Name <span class="req">*</span></label><input type="text" id="full_name" placeholder="Full name"></div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Mobile No.</label><input type="tel" id="mobile_no" placeholder="Mobile number"></div>
+                <div class="form-row"><label>Gotra</label><select id="gotra"><option value="">— Select Gotra —</option></select></div>
+            </div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Purohit Name</label><input type="text" id="purohit_name" placeholder="Purohit name"></div>
+                <div class="form-row"><label>Kuldev</label><select id="kuldev"><option value="">— Select Kuldev —</option></select></div>
+            </div>
+
+            <div class="section-divider">Family Details</div>
+            <div class="form-row"><label>Father's Full Name</label><input type="text" id="father_full_name" placeholder="Father's full name"></div>
+            <div class="form-row"><label>Mother's Full Name</label><input type="text" id="mother_full_name" placeholder="Mother's full name"></div>
+            <div class="form-row"><label>Mother's Father's Full Name</label><input type="text" id="mother_father_full_name" placeholder="Maternal grandfather's name"></div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Mother's Kuldev <small>(Prior to Marriage)</small></label><select id="mother_kuldev"><option value="">— Select Kuldev —</option></select></div>
+                <div class="form-row"><label>Mother's Gotra <small>(Prior to Marriage)</small></label><select id="mother_gotra"><option value="">— Select Gotra —</option></select></div>
+            </div>
+
+            <div class="section-divider">Religious &amp; Travel</div>
+            <div class="form-row"><label>Name of the Muth</label><select id="name_of_muth"><option value="">— Select Muth —</option></select></div>
+            <div class="form-two-col">
+                <div class="form-row">
+                    <label>Visited Foreign Country?</label>
+                    <select id="visited_foreign_country" onchange="togglePrayatchit()">
+                        <option value="No">No</option><option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="form-row" id="prayatchit_row" style="opacity:.4;pointer-events:none">
+                    <label>Taken Prayatchit?</label>
+                    <select id="taken_prayatchit">
+                        <option value="N/A">N/A</option><option value="Yes">Yes</option><option value="No">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-divider">Booking Details</div>
+            <div class="form-row"><label>Place of Residence</label><input type="text" id="place_of_residence" placeholder="City / Village"></div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Date of Abhishek</label><input type="date" id="date_of_abhishek"></div>
+                <div class="form-row"><label>Receipt Number</label><input type="text" id="receipt_number" placeholder="Receipt no."></div>
+            </div>
+            <div class="form-row"><label>Reference</label><input type="text" id="reference" placeholder="Reference (optional)"></div>
+
+            <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="saveBtn" onclick="saveRecord()">💾 Save Record</button>
+                <button class="btn btn-print" onclick="printRecord()">🖨️ Print Form</button>
+                <button class="btn btn-danger" id="deleteBtn" style="display:none" onclick="deleteRecord()">🗑️ Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ===== RECORDS PANEL ===== -->
+<div id="panel-records" style="display:none">
+<div class="main" style="max-width:960px">
+    <div class="card">
+        <div class="card-header">
+            <h2>📚 All Abhishek Records</h2>
+            <div style="display:flex;gap:8px;align-items:center">
+                <input type="text" id="recordSearch" placeholder="Filter by name..." oninput="filterRecords(this.value)"
+                    style="padding:6px 12px;border:1.5px solid #d4bc90;border-radius:6px;font-size:13px;outline:none;width:180px">
+                <button class="btn btn-primary" style="padding:7px 14px;font-size:11px" onclick="showPanel('form');clearForm()">+ New</button>
+            </div>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+            <div id="recordsList"><div class="spinner">Loading...</div></div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ===== LISTS PANEL ===== -->
+<div id="panel-lists" style="display:none">
+<div class="main" style="max-width:800px">
+    <div class="card">
+        <div class="card-header"><h2>📝 Manage Dropdown Lists</h2></div>
+        <div class="card-body">
+            <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+                <button class="btn btn-secondary list-tab-btn active" onclick="showListTab('gotra')">Gotra</button>
+                <button class="btn btn-secondary list-tab-btn" onclick="showListTab('kuldev')">Kuldev</button>
+                <button class="btn btn-secondary list-tab-btn" onclick="showListTab('muth')">Muth</button>
+            </div>
+            <div id="listContent"><div class="spinner">Loading...</div></div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ===== EMPLOYEES PANEL ===== -->
+<div id="panel-employees" style="display:none">
+<div class="main" style="max-width:760px">
+    <div class="card">
+        <div class="card-header">
+            <h2>👥 Employee Accounts</h2>
+            <button class="btn btn-primary" style="padding:7px 14px;font-size:11px" onclick="openEmpModal(0)">+ Add Employee</button>
+        </div>
+        <div class="card-body" style="padding:0">
+            <div id="employeeList"><div class="spinner">Loading...</div></div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- PRINT MODAL -->
+<div class="print-modal" id="printModal">
+    <div class="print-modal-inner">
+        <div class="modal-header no-print"><h3>🖨️ Print Preview</h3><button class="close-modal" onclick="closePrint()">✕</button></div>
+        <div class="print-content" id="printArea"></div>
+        <div class="modal-header no-print" style="border-top:1px solid #e0d0b8;border-bottom:none;justify-content:flex-end;gap:10px">
+            <button class="btn btn-secondary" onclick="closePrint()">Cancel</button>
+            <button class="btn btn-print" onclick="doPrint()">🖨️ Print Now</button>
+        </div>
+    </div>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<div class="edit-modal" id="empModal">
+    <div class="edit-modal-inner">
+        <div class="modal-header"><h3 id="empModalTitle">Add Employee</h3><button class="close-modal" onclick="closeEmpModal()">✕</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="emp_id" value="0">
+            <div class="form-row"><label>Full Name <span class="req">*</span></label><input type="text" id="emp_fullname" placeholder="Employee full name"></div>
+            <div class="form-row"><label>Username <span class="req">*</span></label><input type="text" id="emp_username" placeholder="Login username" autocomplete="off"></div>
+            <div class="form-row"><label id="emp_pass_label">Password <span class="req">*</span></label><input type="password" id="emp_password" placeholder="Login password" autocomplete="new-password"></div>
+            <div id="emp_pass_hint" style="font-size:11px;color:#999;margin-top:-10px;margin-bottom:14px;display:none">Leave blank to keep existing password</div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeEmpModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveEmployeeUI()">💾 Save Account</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/js/db.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+const session = requireAdmin('../');
+if (session) {
+  document.getElementById('whoBox').innerHTML = esc(session.display) + '<small>Administrator</small>';
+}
+populateAllDropdowns();
+clearForm();
+
+document.addEventListener('click', function(e){
+  const box = document.getElementById('autocompleteList');
+  const search = document.getElementById('searchInput');
+  if (box && search && !box.contains(e.target) && e.target !== search) box.style.display = 'none';
+});
+
+// ============ PANEL SWITCHING ============
+function showPanel(name) {
+    ['form','records','lists','employees'].forEach(p=>{
+        document.getElementById('panel-'+p).style.display = p===name?'':'none';
+        document.getElementById('nav-'+p).classList.toggle('active', p===name);
+    });
+}
+
+// ============ DELETE RECORD (form panel) ============
+function deleteRecord() {
+    const id = document.getElementById('record_id').value;
+    const nm = document.getElementById('full_name').value;
+    if (!confirm(`Delete record for "${nm}"?`)) return;
+    const d = deleteRecordById(id);
+    if (d.success) { showToast('🗑️ Deleted','success'); clearForm(); }
+    else showToast('❌ '+d.message,'error');
+}
+
+// ============ RECORDS TABLE ============
+let _allRecords = [];
+function loadRecords() {
+    _allRecords = getRecords().slice().sort((a,b)=>b.id-a.id);
+    renderRecords(_allRecords);
+}
+function filterRecords(q) {
+    q = q.toLowerCase();
+    const fl = _allRecords.filter(r=>r.full_name.toLowerCase().includes(q)||
+        (r.place_of_residence||'').toLowerCase().includes(q)||
+        (r.mobile_no||'').includes(q));
+    renderRecords(fl);
+}
+function renderRecords(records) {
+    const c=document.getElementById('recordsList');
+    if(!records.length){c.innerHTML='<div class="empty-state"><div class="icon">📭</div><p>No records found</p></div>';return;}
+    c.innerHTML=`<table class="rec-table">
+        <thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Place</th><th>Date</th><th>Receipt</th><th>By</th><th>Actions</th></tr></thead>
+        <tbody>`+records.map(r=>`<tr>
+            <td style="color:#aaa;font-size:11px">${r.id}</td>
+            <td style="font-weight:700">${esc(r.full_name)}</td>
+            <td>${esc(r.mobile_no)||'—'}</td>
+            <td>${esc(r.place_of_residence||'—')}</td>
+            <td>${r.date_of_abhishek||'—'}</td>
+            <td>${esc(r.receipt_number||'—')}</td>
+            <td style="font-size:11px;color:#999">${esc(r.created_by||'—')}</td>
+            <td><div class="actions">
+                <button class="tbl-btn tbl-edit" onclick="editFromTable(${r.id})">✏️ Edit</button>
+                <button class="tbl-btn tbl-print" onclick="printFromTable(${r.id})">🖨️</button>
+                <button class="tbl-btn tbl-del" onclick="delFromTable(${r.id},'${esc(r.full_name).replace(/'/g,"\\'")}')">🗑️</button>
+            </div></td>
+        </tr>`).join('')+'</tbody></table>';
+}
+function editFromTable(id){ loadRecordIntoForm(id); showPanel('form'); }
+function printFromTable(id){ loadRecordIntoForm(id); showPanel('form'); setTimeout(printRecord,150); }
+function delFromTable(id,name){
+    if(!confirm(`Delete record for "${name}"?`)) return;
+    const d = deleteRecordById(id);
+    if(d.success){showToast('🗑️ Deleted','success');loadRecords();}
+    else showToast('❌ '+d.message,'error');
+}
+
+// ============ DROPDOWN LISTS MANAGER ============
+let _currentListType = 'gotra';
+function loadListPanel() { showListTab('gotra'); }
+function showListTab(type) {
+    _currentListType = type;
+    document.querySelectorAll('.list-tab-btn').forEach((b,i)=>{
+        b.classList.toggle('active', ['gotra','kuldev','muth'][i]===type);
+    });
+    loadList(type);
+}
+function loadList(type) {
+    const c=document.getElementById('listContent');
+    const items = getDropdownList(type);
+    const label = {gotra:'Gotra',kuldev:'Kuldev',muth:'Muth'}[type];
+    c.innerHTML=`
+        <div style="display:flex;gap:10px;margin-bottom:16px">
+            <input type="text" id="newListVal" placeholder="Add new ${label} value..." style="flex:1;padding:10px 14px;border:1.5px solid #d4bc90;border-radius:7px;font-size:14px;outline:none">
+            <button class="btn btn-primary" onclick="addListItem()">+ Add</button>
+        </div>
+        <div id="listItems">`+
+        (items.length ? items.map(item=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border:1px solid #f0e8d8;border-radius:7px;margin-bottom:8px;background:white">
+                <span style="font-size:14px;color:#2a1a08">⚬ ${esc(item.list_value)}</span>
+                <button onclick="delListItem(${item.id},'${esc(item.list_value).replace(/'/g,"\\'")}')"
+                    style="background:#fde8e8;border:1px solid #f5a5a5;color:#c0392b;padding:4px 12px;border-radius:5px;font-size:11px;cursor:pointer;font-family:'Cinzel',serif">
+                    🗑 Remove
+                </button>
+            </div>`).join('') : '<div class="empty-state" style="padding:30px 0"><p>No items yet</p></div>')+
+        '</div>';
+    const inp = document.getElementById('newListVal');
+    if(inp) inp.addEventListener('keydown', e=>{ if(e.key==='Enter') addListItem(); });
+}
+function addListItem(){
+    const val=(document.getElementById('newListVal').value||'').trim();
+    if(!val){showToast('Enter a value','error');return;}
+    const d = addDropdownItem(_currentListType, val);
+    if(d.success){showToast('✅ Added','success');loadList(_currentListType);populateAllDropdowns();}
+    else showToast('❌ '+d.message,'error');
+}
+function delListItem(id,name){
+    if(!confirm(`Remove "${name}" from the list?`)) return;
+    deleteDropdownItem(_currentListType, id);
+    showToast('Removed','success');
+    loadList(_currentListType);
+    populateAllDropdowns();
+}
+
+// ============ EMPLOYEE ACCOUNTS ============
+function loadEmployees(){
+    const c=document.getElementById('employeeList');
+    const emps=getEmployees();
+    if(!emps.length){c.innerHTML='<div class="empty-state"><div class="icon">👥</div><p>No employee accounts yet</p></div>';return;}
+    c.innerHTML=`<table class="rec-table">
+        <thead><tr><th>Name</th><th>Username</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody>`+emps.map(e=>`<tr>
+            <td style="font-weight:700">${esc(e.full_name)}</td>
+            <td style="font-family:monospace;color:#555">${esc(e.username)}</td>
+            <td><span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-family:'Cinzel',serif;${e.is_active==1?'background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7':'background:#fde8e8;color:#c0392b;border:1px solid #f5a5a5'}">${e.is_active==1?'Active':'Inactive'}</span></td>
+            <td style="font-size:11px;color:#aaa">${(e.created_at||'').substring(0,10)}</td>
+            <td><div class="actions">
+                <button class="tbl-btn tbl-edit" onclick="openEmpModal(${e.id},'${esc(e.username)}','${esc(e.full_name)}')">✏️ Edit</button>
+                <button class="tbl-btn" style="background:#fff8e1;color:#7b5800;border:1px solid #ffe082" onclick="toggleEmployeeUI(${e.id})">${e.is_active==1?'Disable':'Enable'}</button>
+                <button class="tbl-btn tbl-del" onclick="deleteEmployeeUI(${e.id},'${esc(e.full_name).replace(/'/g,"\\'")}')">🗑️</button>
+            </div></td>
+        </tr>`).join('')+'</tbody></table>';
+}
+function openEmpModal(id,username='',fullname=''){
+    document.getElementById('emp_id').value=id;
+    document.getElementById('emp_username').value=username;
+    document.getElementById('emp_fullname').value=fullname;
+    document.getElementById('emp_password').value='';
+    document.getElementById('empModalTitle').textContent=id?'Edit Employee Account':'Add Employee Account';
+    document.getElementById('emp_pass_hint').style.display=id?'block':'none';
+    document.getElementById('empModal').classList.add('open');
+}
+function closeEmpModal(){ document.getElementById('empModal').classList.remove('open'); }
+function saveEmployeeUI(){
+    const data = {
+        id: document.getElementById('emp_id').value,
+        username: document.getElementById('emp_username').value.trim(),
+        full_name: document.getElementById('emp_fullname').value.trim(),
+        password: document.getElementById('emp_password').value
+    };
+    const d = saveEmployee(data);
+    if(d.success){showToast('✅ '+d.message,'success');closeEmpModal();loadEmployees();}
+    else showToast('❌ '+d.message,'error');
+}
+function toggleEmployeeUI(id){
+    const d = toggleEmployeeActive(id);
+    if(d.success){showToast('Status updated','success');loadEmployees();}
+}
+function deleteEmployeeUI(id,name){
+    if(!confirm(`Delete account for "${name}"? Cannot be undone.`)) return;
+    const d = deleteEmployeeById(id);
+    if(d.success){showToast('🗑️ Deleted','success');loadEmployees();}
+    else showToast('❌ '+d.message,'error');
+}
+</script>
+</body>
+</html>

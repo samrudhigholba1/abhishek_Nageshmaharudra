@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Employee – Abhishek Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="app-body">
+
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="deity-circle">
+            <img src="https://blog.parrikar.com/wp-content/uploads/2011/10/nagueshbab.jpg" alt="Shree Nagesh Maharudra">
+        </div>
+        <div class="topbar-title"><strong>Nagesh Maharudra</strong><span>Employee Panel</span></div>
+    </div>
+    <div class="topbar-right">
+        <div class="who" id="whoBox"></div>
+        <button class="btn-logout" onclick="logout('../')">Logout</button>
+    </div>
+</div>
+
+<div class="main">
+    <div class="info-bar">
+        <span style="font-size:20px">ℹ️</span>
+        <div><strong>How to use:</strong> Search the person's name. If found, the form fills automatically — then print. If not found, fill and save.</div>
+    </div>
+
+    <!-- Search -->
+    <div class="card" style="overflow:visible;position:relative;z-index:100">
+        <div class="card-header"><h2>🔍 Search Person</h2></div>
+        <div class="card-body" style="overflow:visible">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Type name to search..." autocomplete="off" oninput="handleSearch(this.value)">
+                <span class="search-icon">⚡</span>
+                <div class="autocomplete-list" id="autocompleteList" style="display:none"></div>
+            </div>
+            <div id="notFoundMsg" style="display:none;margin-top:12px;background:#fde8e8;border:1px solid #f5a5a5;color:#c0392b;padding:10px 14px;border-radius:8px;font-size:13px">
+                ❌ No record found for "<strong id="searchedName"></strong>". Fill the form below and save.
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="card">
+        <div class="card-header">
+            <h2 id="formTitle">📋 Abhishek Form</h2>
+            <button class="btn btn-secondary" style="padding:6px 14px;font-size:11px" onclick="clearForm()">Clear</button>
+        </div>
+        <div class="card-body">
+            <div class="record-badge" id="recordBadge"></div>
+            <input type="hidden" id="record_id" value="0">
+
+            <div class="section-divider">Personal Details</div>
+            <div class="form-row"><label>Full Name <span class="req">*</span></label><input type="text" id="full_name" placeholder="Full name"></div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Mobile No.</label><input type="tel" id="mobile_no" placeholder="Mobile number"></div>
+                <div class="form-row"><label>Gotra</label><select id="gotra"><option value="">— Select Gotra —</option></select></div>
+            </div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Purohit Name</label><input type="text" id="purohit_name" placeholder="Purohit name"></div>
+                <div class="form-row"><label>Kuldev</label><select id="kuldev"><option value="">— Select Kuldev —</option></select></div>
+            </div>
+
+            <div class="section-divider">Family Details</div>
+            <div class="form-row"><label>Father's Full Name</label><input type="text" id="father_full_name" placeholder="Father's full name"></div>
+            <div class="form-row"><label>Mother's Full Name</label><input type="text" id="mother_full_name" placeholder="Mother's full name"></div>
+            <div class="form-row"><label>Mother's Father's Full Name</label><input type="text" id="mother_father_full_name" placeholder="Maternal grandfather's name"></div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Mother's Kuldev <small>(Prior to Marriage)</small></label><select id="mother_kuldev"><option value="">— Select Kuldev —</option></select></div>
+                <div class="form-row"><label>Mother's Gotra <small>(Prior to Marriage)</small></label><select id="mother_gotra"><option value="">— Select Gotra —</option></select></div>
+            </div>
+
+            <div class="section-divider">Religious &amp; Travel</div>
+            <div class="form-row"><label>Name of the Muth</label><select id="name_of_muth"><option value="">— Select Muth —</option></select></div>
+            <div class="form-two-col">
+                <div class="form-row">
+                    <label>Visited Foreign Country?</label>
+                    <select id="visited_foreign_country" onchange="togglePrayatchit()">
+                        <option value="No">No</option><option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="form-row" id="prayatchit_row" style="opacity:.4;pointer-events:none">
+                    <label>Taken Prayatchit?</label>
+                    <select id="taken_prayatchit">
+                        <option value="N/A">N/A</option><option value="Yes">Yes</option><option value="No">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-divider">Booking Details</div>
+            <div class="form-row"><label>Place of Residence</label><input type="text" id="place_of_residence" placeholder="City / Village"></div>
+            <div class="form-two-col">
+                <div class="form-row"><label>Date of Abhishek</label><input type="date" id="date_of_abhishek"></div>
+                <div class="form-row"><label>Receipt Number</label><input type="text" id="receipt_number" placeholder="Receipt no."></div>
+            </div>
+            <div class="form-row"><label>Reference</label><input type="text" id="reference" placeholder="Reference (optional)"></div>
+
+            <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="saveBtn" onclick="saveRecord()">💾 Save Record</button>
+                <button class="btn btn-print" onclick="printRecord()">🖨️ Print Form</button>
+            </div>
+            <!-- Employees cannot delete — matches original permission table -->
+            <div id="deleteBtn" style="display:none"></div>
+        </div>
+    </div>
+</div>
+
+<!-- PRINT MODAL -->
+<div class="print-modal" id="printModal">
+    <div class="print-modal-inner">
+        <div class="modal-header no-print"><h3>🖨️ Print Preview</h3><button class="close-modal" onclick="closePrint()">✕</button></div>
+        <div class="print-content" id="printArea"></div>
+        <div class="modal-header no-print" style="border-top:1px solid #e0d0b8;border-bottom:none;justify-content:flex-end;gap:10px">
+            <button class="btn btn-secondary" onclick="closePrint()">Cancel</button>
+            <button class="btn btn-print" onclick="doPrint()">🖨️ Print Now</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/js/db.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+const session = requireLogin('../');
+if (session && session.role === 'admin') { window.location.href = '../admin/dashboard.html'; }
+
+if (session) {
+  document.getElementById('whoBox').innerHTML = esc(session.display) + '<small>Employee</small>';
+}
+populateAllDropdowns();
+clearForm();
+
+document.addEventListener('click', function(e){
+  const box = document.getElementById('autocompleteList');
+  const search = document.getElementById('searchInput');
+  if (box && !box.contains(e.target) && e.target !== search) box.style.display = 'none';
+});
+</script>
+</body>
+</html>
